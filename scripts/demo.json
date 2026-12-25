@@ -1,0 +1,8 @@
+[
+  {"name":"Steel, white dial","gender":"men","price":7450,"mrp":8995,"bg":"#e9ebec","metal":"#a7adb3","dial":"#f8f8f6","ink":"#1b1517"},
+  {"name":"Black dial","gender":"men","price":12500,"mrp":null,"bg":"#dcdad8","metal":"#7d8287","dial":"#17181b","ink":"#f3f1ec"},
+  {"name":"Green dial","gender":"men","price":18900,"mrp":21000,"more":["3-side","3-back","3-wrist","3-box"],"bg":"#dfe4e0","metal":"#aeb3b7","dial":"#1f4a43","ink":"#f3f1ec"},
+  {"name":"Gold tone, small","gender":"women","price":5495,"mrp":5995,"bg":"#efe9e4","metal":"#c39a5c","dial":"#fbf7ef","ink":"#4a2c1a"},
+  {"name":"Blue dial","gender":"men","price":24995,"mrp":null,"status":"on_order","orderDays":5,"bg":"#dde2e8","metal":"#9aa1a8","dial":"#1d3557","ink":"#f3f1ec"},
+  {"name":"Red dial","gender":"women","price":9200,"mrp":9950,"status":"sold","bg":"#ebe1e1","metal":"#b3b7bb","dial":"#6d1420","ink":"#f7ecec"}
+]

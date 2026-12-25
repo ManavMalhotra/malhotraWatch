@@ -1,0 +1,23 @@
+node_modules
+.next
+.env*
+!.env.example
+*.db
+*.db-*
+next-env.d.ts
+*.tsbuildinfo
+/dist/
+.vinext/
+.cloudflare/
+.local-db/
+
+# Private business notes: this repository is public
+/PLAN.md
+/STRATEGY.md
+/WORKFLOW.md
+/SHOP_DATA.md
+/PRODUCT.md
+
+# Tool settings of this computer
+/.gemini/
+/.impeccable/

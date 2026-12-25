@@ -1,0 +1,39 @@
+{
+  "name": "malhotra-watch",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build",
+    "preview": "node scripts/dev.mjs preview",
+    "go-live": "vite build && node --env-file=.env.live node_modules/cf/bin/cf deploy --prebuilt --secrets-file .env.live",
+    "deploy": "vinext-cloudflare deploy",
+    "typecheck": "tsc --noEmit",
+    "db:setup": "node --env-file=.env.local scripts/db-setup.mjs",
+    "demo:add": "node --env-file=.env.local scripts/demo.mjs add",
+    "demo:remove": "node --env-file=.env.local scripts/demo.mjs remove"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@vinext/cloudflare": "^1.5.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "server-only": "^0.0.1",
+    "vinext": "^1.4.9"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.4.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  },
+  "type": "module"
+}
