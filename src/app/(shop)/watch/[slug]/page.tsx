@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { AddToCart, ShareButton, WhatsAppButton } from "@/components/buttons";
 import { Gallery } from "@/components/gallery";
 import { ChatIcon, RightIcon, ShareIcon, VideoIcon } from "@/components/icons";
+import { JsonLd, shopId } from "@/components/json-ld";
 import { RealSize } from "@/components/real-size";
 import { Terms } from "@/components/shop-info";
 import { Price, Proof, Title, WatchGrid } from "@/components/watch-card";
 import { getSettings, getWatch, loadShop } from "@/lib/data";
 import { specLines } from "@/lib/specs";
-import { isSample, rupees, siteUrl, summarise, videoMessage, wasPrice, watchMessage } from "@/lib/pricing";
+import { availability, isSample, rupees, siteUrl, summarise, videoMessage, wasPrice, watchMessage } from "@/lib/pricing";
 
 export const revalidate = 3600;
 // Watch pages are made on first visit and then kept, so there is nothing to list at build time.
@@ -23,9 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [watch, settings] = await Promise.all([getWatch((await params).slug), getSettings()]);
   if (!watch) return { title: "Watch not found" };
   const title = `${watch.brand} ${watch.name}`;
-  const description = watch.description.slice(0, 155) || `${title}, ${rupees(watch.price)}.`;
+  // People search by model number, so it belongs in the title.
+  const known = !watch.reference || title.toLowerCase().includes(watch.reference.toLowerCase());
+  const description = `${title}${known ? "" : `, model ${watch.reference}`}. ${rupees(watch.price)}. ${availability(watch.status, watch.orderDays)}${watch.status === "in_shop" ? " in Bhajanpura, Delhi" : ""}.${watch.warranty ? ` Warranty: ${watch.warranty}.` : ""} ${watch.description}`
+    .replace(/\s+/g, " ").trim().slice(0, 160);
   return {
-    title, description, alternates: { canonical: `/watch/${watch.slug}` },
+    title: known ? title : `${title} ${watch.reference}`, description, alternates: { canonical: `/watch/${watch.slug}` },
     ...(isSample(watch.slug) && { robots: { index: false } }),
     // The "-p" copy is made for WhatsApp and iMessage previews: large enough to look sharp, small enough to be used.
     openGraph: {
@@ -57,11 +61,12 @@ export default async function WatchPage({ params }: Props) {
   if (watch.reference) specs.unshift(["Model number", watch.reference]);
 
   const jsonLd = {
-    "@context": "https://schema.org", "@type": "Product", name: title, sku: watch.reference || String(watch.id),
-    brand: { "@type": "Brand", name: watch.brand }, description: watch.description || undefined,
+    "@type": "Product", name: title, sku: watch.reference || String(watch.id), mpn: watch.reference || undefined, url,
+    brand: { "@type": "Brand", name: watch.brand }, description: watch.description || undefined, category: "Watches",
+    additionalProperty: specs.map(([name, value]) => ({ "@type": "PropertyValue", name, value })),
     image: watch.images.map((id) => `${siteUrl()}/img/${id}`),
     offers: {
-      "@type": "Offer", priceCurrency: "INR", price: watch.price, url, itemCondition: "https://schema.org/NewCondition",
+      "@type": "Offer", priceCurrency: "INR", price: watch.price, url, itemCondition: "https://schema.org/NewCondition", seller: { "@id": shopId(), "@type": "JewelryStore", name: s.shopName },
       availability: `https://schema.org/${sold ? "SoldOut" : watch.status === "on_order" ? "BackOrder" : "InStock"}`,
     },
   };
@@ -81,8 +86,10 @@ export default async function WatchPage({ params }: Props) {
 
   return (
     <>
-      <script type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={{ "@graph": [jsonLd, {
+        "@type": "BreadcrumbList",
+        itemListElement: [["Home", siteUrl()], ["Watches", `${siteUrl()}/watches`], [title, url]].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+      }] }} />
       <article className="product">
         <Gallery images={watch.images} kinds={watch.kinds} frame={watch.frame} video={watch.video} title={title} />
         <div className="product-text">

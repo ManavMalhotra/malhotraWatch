@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
 import { ChatIcon, PhoneIcon, PinIcon, RightIcon } from "@/components/icons";
+import { JsonLd, shopLd } from "@/components/json-ld";
 import { ShopDay } from "@/components/shop-day";
 import { callLink, mapLink, Terms } from "@/components/shop-info";
 import { getSettings, shopPhotos } from "@/lib/data";
 import { whatsappLink } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "Visit us" };
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSettings();
+  return {
+    title: "Visit us: address, hours and directions", alternates: { canonical: "/visit" },
+    description: `${s.shopName}, ${s.address}. Open ${s.hours}. Call or WhatsApp ${s.phone}.`,
+  };
+}
 
 export default async function Visit() {
   const s = await getSettings();
   const photos = shopPhotos(s);
   return (
     <div className="page visit">
+      <JsonLd data={shopLd(s)} />
       <h1>Visit us</h1>
       {photos.length > 1 && (
         <ul className="shop-photos">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { WatchGrid } from "@/components/watch-card";
 import { loadShop } from "@/lib/data";
-import { summarise } from "@/lib/pricing";
+import { isSample, summarise } from "@/lib/pricing";
 
 export const revalidate = 3600;
 export function generateStaticParams() {
@@ -17,9 +17,11 @@ const find = async (params: Props["params"]) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await find(params);
+  if (!c) return { title: "Collection not found" };
   return {
-    title: c?.title ?? "Collection not found", description: c?.description || undefined,
-    openGraph: { title: c?.title, images: [c?.cover ? `/img/${c.cover}-p` : "/share.jpg"] },
+    title: c.title, description: c.description || undefined, alternates: { canonical: `/collections/${c.slug}` },
+    ...(isSample(c.slug) && { robots: { index: false } }),
+    openGraph: { title: c.title, images: [c.cover ? `/img/${c.cover}-p` : "/share.jpg"] },
   };
 }
 

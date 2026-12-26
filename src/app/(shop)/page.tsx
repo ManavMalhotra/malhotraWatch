@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AddToCart, AnyModel, WhatsAppButton } from "@/components/buttons";
 import { CollectionList } from "@/components/collection-list";
 import { Finder } from "@/components/finder";
 import { ChatIcon, RightIcon, TagIcon } from "@/components/icons";
+import { JsonLd, shopId, shopLd } from "@/components/json-ld";
 import { NoPhoto } from "@/components/no-photo";
 import { Opening } from "@/components/opening";
 import { Photo } from "@/components/photo";
@@ -11,6 +13,8 @@ import { Terms } from "@/components/shop-info";
 import { Price, Title, WatchGrid } from "@/components/watch-card";
 import { loadShop } from "@/lib/data";
 import { formatDate, siteUrl, summarise, wasPrice, watchMessage } from "@/lib/pricing";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const { settings: s, visible, livePromos, shownCollections } = await loadShop();
@@ -25,6 +29,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={{ "@graph": [{ "@type": "WebSite", name: s.shopName, url: siteUrl(), inLanguage: "en-IN", publisher: { "@id": shopId() } }, shopLd(s)] }} />
       {lead ? (
         <section className="lead">
           <ShopDay hours={s.hours} place="Bhajanpura, Delhi" />
