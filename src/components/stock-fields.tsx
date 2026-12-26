@@ -2,33 +2,28 @@
 
 import { useState } from "react";
 import type { WatchStatus } from "@/lib/types";
+import { Choice, Stepper } from "./choice";
+
+const WARRANTIES = ["1 year, brand warranty card", "2 years, brand warranty card", "No warranty"];
 
 /** Warranty and bill are needed as soon as buyers can see the watch, so the phone asks for them before it saves. */
-export function StockFields({ status: first, orderDays, warranty, bill }:
-  { status: WatchStatus; orderDays: number | null; warranty: string; bill: boolean }) {
-  const [status, setStatus] = useState(first);
+export function StockFields({ status: first, orderDays, warranty, warranties, bill, pieces }:
+  { status: WatchStatus; orderDays: number | null; warranty: string; warranties: string[]; bill: boolean; pieces: number }) {
+  const [status, setStatus] = useState<string>(first);
   const shown = status !== "hidden";
+  const days = ["3", "7", "15"];
   return (
     <fieldset>
       <legend>Stock and warranty</legend>
-      <label>Where is it?
-        <select name="status" value={status} onChange={(e) => setStatus(e.target.value as WatchStatus)}>
-          <option value="in_shop">In the shop</option><option value="on_order">On order</option>
-          <option value="sold">Sold</option><option value="hidden">Hidden from buyers</option>
-        </select>
-      </label>
-      {status === "on_order" && (
-        <label>How many days does it take?
-          <input name="orderDays" type="number" inputMode="numeric" required min={1} max={90} defaultValue={orderDays ?? ""} />
-        </label>
-      )}
-      <label>Warranty, as the buyer should read it
-        <input name="warranty" required={shown} maxLength={120} defaultValue={warranty} placeholder="2 years, brand warranty card" />
-      </label>
+      <Choice name="status" label="Where is it?" value={first} required onPick={setStatus} options={[
+        { value: "in_shop", label: "In the shop" }, { value: "on_order", label: "On order" },
+        { value: "sold", label: "Sold" }, { value: "hidden", label: "Hidden" }]} />
+      {status === "on_order" && <Choice name="orderDays" label="Days it takes" options={days} value={orderDays ? String(orderDays) : ""} other="1 to 90" required />}
+      {(status === "in_shop" || status === "hidden") && <Stepper name="pieces" label="Pieces" value={pieces || 1} />}
+      <Choice name="warranty" label="Warranty" value={warranty} required={shown} other="Write what the buyer gets"
+        options={[...new Set([...warranties, ...WARRANTIES])].slice(0, 6)} />
       <label className="check"><input type="checkbox" name="bill" required={shown} defaultChecked={bill} />The buyer gets our shop bill</label>
-      <p className="hint">
-        {shown && "Both are needed before buyers can see the watch. "}Write only what is true. If there is no warranty, write “No warranty”.
-      </p>
+      <p className="hint">{shown && "Buyers must see both. "}Choose only what is true.</p>
     </fieldset>
   );
 }

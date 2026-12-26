@@ -1,21 +1,14 @@
 import Link from "next/link";
 import { availability, rupees } from "@/lib/pricing";
 import type { Watch, WatchSummary } from "@/lib/types";
-
-export function NoPhoto() {
-  return (
-    <span className="no-photo">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="32" /><path d="M50 30v20l12 8M38 20l3-16h18l3 16M38 80l3 16h18l3-16" />
-      </svg>
-      Ask us for a photo
-    </span>
-  );
-}
+import { PlayIcon, ReceiptIcon, ShieldIcon, ShopIcon } from "./icons";
+import { NoPhoto } from "./no-photo";
+import { Opening } from "./opening";
+import { Photo } from "./photo";
 
 /** The brand leads, because it is what people look for first. */
 export function Title({ brand, name }: { brand: string; name: string }) {
-  return <><span className="brand">{brand}</span> {name}</>;
+  return <><span className="brand">{brand}</span> <span className="name">{name}</span></>;
 }
 
 /** Lists show the two prices only. `full` adds the percentage, where one watch has the page to itself. */
@@ -30,14 +23,14 @@ export function Price({ price, was, full }: { price: number; was: number | null;
   );
 }
 
-/** Can I have it now, and is it real? Answered right beside the price. */
-export function Facts({ watch }: { watch: Pick<Watch, "status" | "orderDays" | "bill" | "warranty"> }) {
-  const sold = watch.status === "sold";
+/** Can I have it now, and is it real? Answered right under the price. */
+export function Proof({ watch }: { watch: Pick<Watch, "status" | "orderDays" | "bill" | "warranty"> }) {
+  if (watch.status === "sold") return <p className="sold-line">Sold</p>;
   return (
-    <ul className="facts">
-      <li>{availability(watch.status, watch.orderDays)}.</li>
-      {!sold && watch.bill && <li>Shop bill included.</li>}
-      {!sold && watch.warranty && <li>Warranty: {watch.warranty.replace(/\.\s*$/, "")}.</li>}
+    <ul className="proof">
+      <li><ShopIcon /><span><b>{availability(watch.status, watch.orderDays)}</b>{watch.status === "in_shop" && ", come and try it on"}</span></li>
+      {watch.warranty && <li><ShieldIcon /><span>Warranty: {watch.warranty.replace(/\.\s*$/, "")}</span></li>}
+      {watch.bill && <li><ReceiptIcon /><span>Shop bill included</span></li>}
     </ul>
   );
 }
@@ -46,21 +39,25 @@ export function WatchCard({ watch, eager }: { watch: WatchSummary; eager?: boole
   return (
     <Link href={`/watch/${watch.slug}`} className={`card${watch.status === "sold" ? " is-sold" : ""}`}>
       <span className="card-photo">
-        {watch.image
-          ? <img src={`/img/${watch.image}-s`} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
-          : <NoPhoto />}
+        {watch.image ? <Photo id={watch.image} frame={watch.frame} eager={eager} /> : <NoPhoto />}
+        {watch.film && <span className="card-film"><PlayIcon /><span className="sr-only">Has a video</span></span>}
+        <Opening />
       </span>
-      <span className="card-name"><Title brand={watch.brand} name={watch.name} /></span>
-      <Price price={watch.price} was={watch.was} />
-      <span className="card-stock">{availability(watch.status, watch.orderDays)}</span>
+      <span className="card-text">
+        <Title brand={watch.brand} name={watch.name} />
+        <Price price={watch.price} was={watch.was} />
+        {/* Said only when it is not simply here. */}
+        {watch.status !== "in_shop" && <span className="card-stock">{availability(watch.status, watch.orderDays)}</span>}
+      </span>
     </Link>
   );
 }
 
-export function WatchGrid({ watches }: { watches: WatchSummary[] }) {
+/** Photos lie edge to edge, like watches in a counter tray. `lead` gives every fifth one a large tile. */
+export function WatchGrid({ watches, lead }: { watches: WatchSummary[]; lead?: boolean }) {
   return (
-    <ul className="grid">
-      {watches.map((w, i) => <li key={w.id}><WatchCard watch={w} eager={i < 2} /></li>)}
+    <ul className={`tray${lead ? " has-lead" : ""}`}>
+      {watches.map((w, i) => <li key={w.id}><WatchCard watch={w} eager={i < 3} /></li>)}
     </ul>
   );
 }

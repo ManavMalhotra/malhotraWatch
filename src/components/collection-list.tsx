@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { Collection } from "@/lib/types";
-import { NoPhoto } from "./watch-card";
+import { NoPhoto } from "./no-photo";
 
 export function CollectionList({ collections }: { collections: Collection[] }) {
   return (
-    <ul className="collections">
+    <ul className={`collections${collections.length % 2 ? " is-odd" : ""}`}>
       {collections.map((c) => (
         <li key={c.id}>
           <Link href={`/collections/${c.slug}`}>

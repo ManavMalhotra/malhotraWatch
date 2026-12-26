@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Watches" };
 export default async function Watches() {
   const { settings: s, visible } = await loadShop();
   return (
-    <div className="section page">
+    <div className="page is-wide">
       <h1>Watches</h1>
       {visible.length
         ? <WatchBrowser watches={visible.map(summarise)} number={s.whatsapp} shopName={s.shopName} />

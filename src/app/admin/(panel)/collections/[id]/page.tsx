@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { deleteCollection, saveCollection } from "@/app/admin/actions";
-import { AdminForm, DeleteButton, PhotoPicker } from "@/components/admin-form";
+import { AdminForm, BackLink, DeleteButton, PhotoPicker } from "@/components/admin-form";
 import { requireAdmin } from "@/lib/auth";
 import { loadShop } from "@/lib/data";
 
@@ -12,6 +12,7 @@ export default async function EditCollection({ params }: { params: Promise<{ id:
   if (!c && id !== "new") notFound();
   return (
     <>
+      <BackLink href="/admin/collections">Collections</BackLink>
       <h1>{c ? c.title : "Add a collection"}</h1>
       <AdminForm action={saveCollection.bind(null, c?.id ?? null)} submit="Save collection">
         <label>Name<input name="title" required maxLength={80} defaultValue={c?.title} placeholder="Wedding gifts" /></label>
@@ -27,7 +28,7 @@ export default async function EditCollection({ params }: { params: Promise<{ id:
           {!watches.length && <p className="hint">Add watches first, then come back.</p>}
         </fieldset>
       </AdminForm>
-      {c && <DeleteButton action={deleteCollection.bind(null, c.id)} what="this collection" />}
+      {c && <div className="form-end"><DeleteButton action={deleteCollection.bind(null, c.id)} what="this collection" /></div>}
     </>
   );
 }

@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 const COOKIE = "mw_admin";
-const DAYS = 30;
+const DAYS = 365;
 
 const secret = () => {
   const value = process.env.SESSION_SECRET;

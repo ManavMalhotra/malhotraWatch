@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await find(params);
   return {
     title: c?.title ?? "Collection not found", description: c?.description || undefined,
-    openGraph: { title: c?.title, images: c?.cover ? [`/img/${c.cover}-s`] : [] },
+    openGraph: { title: c?.title, images: [c?.cover ? `/img/${c.cover}-p` : "/share.jpg"] },
   };
 }
 
@@ -28,7 +28,7 @@ export default async function CollectionPage({ params }: Props) {
   if (!collection) notFound();
   const watches = (await loadShop()).visible.filter((w) => w.collectionIds.includes(collection.id));
   return (
-    <div className="section page">
+    <div className="page is-wide">
       <h1>{collection.title}</h1>
       {collection.description && <p className="prose">{collection.description}</p>}
       {watches.length

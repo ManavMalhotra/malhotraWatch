@@ -14,7 +14,7 @@ const { tables } = JSON.parse(readFileSync(file, "utf8"));
 const [{ n }] = await sql.query("select count(*)::int as n from watches");
 if (n) throw new Error("This database already has watches. Restore only into an empty one.");
 
-const TABLES = ["settings", "watches", "watch_images", "collections", "collection_watches", "promos", "carts", "stats"];
+const TABLES = ["settings", "watches", "watch_images", "collections", "collection_watches", "promos", "carts", "stats", "sales", "images"];
 const statements = [];
 for (const table of TABLES) {
   for (const row of tables[table] ?? []) {
@@ -26,13 +26,13 @@ for (const table of TABLES) {
     ));
   }
 }
-// The photos themselves stay in storage; only their list has to be rebuilt.
+// The photos themselves stay in storage. Copies made before 2026-12-26 have no photo list, so it is rebuilt here.
 statements.push(sql.query(`insert into images (id)
-  select image_id from watch_images union select image_id from collections where image_id is not null
+  select image_id from watch_images union select video from watches where video <> '' union select image_id from collections where image_id is not null
   union select image_id from promos where image_id is not null
   union select unnest(string_to_array(value, ',')) from settings where key = 'shopPhotos' and value <> '' on conflict do nothing`));
 // New rows must get numbers after the restored ones.
-for (const table of ["watches", "collections", "promos"])
+for (const table of ["watches", "collections", "promos", "sales"])
   statements.push(sql.query(`select setval(pg_get_serial_sequence('${table}', 'id'), coalesce(max(id), 1), max(id) is not null) from ${table}`));
 await sql.transaction(statements);
 

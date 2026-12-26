@@ -31,6 +31,8 @@ export default async function ShopSettings({ searchParams }: { searchParams: Pro
         </fieldset>
         <fieldset>
           <legend>Name and contact</legend>
+          <label>Notice at the top of the website<input name="notice" maxLength={140} defaultValue={s.notice} placeholder="Closed on Monday 26 January" /></label>
+          <p className="hint">For a holiday or a change of hours. Empty it when it is over.</p>
           <label>Shop name<input name="shopName" required defaultValue={s.shopName} /></label>
           <label>WhatsApp number for orders<input name="whatsapp" type="tel" required defaultValue={s.whatsapp} /></label>
           <label>Phone number shown<input name="phone" type="tel" required defaultValue={s.phone} /></label>

@@ -1,19 +1,41 @@
 import Link from "next/link";
 import { shopPhotos } from "@/lib/data";
+import { whatsappLink } from "@/lib/pricing";
 import type { Settings } from "@/lib/types";
+import { ChatIcon, PhoneIcon, PinIcon, ReceiptIcon, RightIcon } from "./icons";
+import { HindiName } from "./logo";
+import { ShopDay } from "./shop-day";
 
-/** Who is selling: a real place, with its photo, address and hours. */
-export function ShopCard({ settings: s }: { settings: Settings }) {
+export const mapLink = (s: Settings) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.shopName} ${s.address}`)}`;
+
+/** Indian numbers are written with a 0 in front. A phone abroad, or an iPhone, wants +91. */
+export const callLink = (phone: string) => {
+  const digits = phone.replace(/\D/g, "").replace(/^(0|91(?=\d{10}$))/, "");
+  return `tel:${digits.length === 10 ? `+91${digits}` : phone.replace(/\s/g, "")}`;
+};
+
+/** The shop itself closes every page: who is selling, where, and whether it is open. */
+export function ShopFooter({ settings: s }: { settings: Settings }) {
   const [photo] = shopPhotos(s);
   return (
-    <section className={`shop-card${photo ? " has-photo" : ""}`}>
-      {photo && <img src={`/img/${photo}-s`} alt={`Our shop, ${s.shopName}`} loading="lazy" />}
-      <div>
-        <h2>You are buying from</h2>
-        <address><b>{s.shopName}</b><br />{s.address}<br />{s.hours}</address>
-        <Link href="/visit">How to reach us</Link>
+    <footer className={`shop${photo ? " has-photo" : ""}`}>
+      {photo && <img className="shop-photo" src={`/img/${photo}`} alt={`Our shop, ${s.shopName}`} loading="lazy" />}
+      <div className="shop-text">
+        <HindiName />
+        <h2>Come and try it on.</h2>
+        <address>{s.address}</address>
+        <ShopDay hours={s.hours} />
+        <ul className="rows">
+          <li><a href={mapLink(s)} target="_blank" rel="noopener"><PinIcon /><span>Directions</span><RightIcon /></a></li>
+          <li><a href={callLink(s.phone)}><PhoneIcon /><span>Call {s.phone}</span><RightIcon /></a></li>
+          <li><a href={whatsappLink(s.whatsapp, `Hi ${s.shopName}, I have a question.`)} rel="noopener"><ChatIcon /><span>WhatsApp</span><RightIcon /></a></li>
+          <li><Link href="/visit#policies"><ReceiptIcon /><span>Payment, delivery, returns, complaints</span><RightIcon /></Link></li>
+        </ul>
+        {s.instagram && <p><a href={s.instagram} target="_blank" rel="noopener">Instagram</a></p>}
+        <p className="fine">We count what gets added or messaged, without knowing who you are.</p>
       </div>
-    </section>
+    </footer>
   );
 }
 

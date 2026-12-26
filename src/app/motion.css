@@ -1,0 +1,106 @@
+/* Motion answers a tap or explains a change. Nothing moves because the page loaded or was scrolled. */
+:root {
+  --t-tap: 90ms;     /* a colour or tick answering a finger */
+  --t-let-go: 180ms; /* a pressed thing coming back up */
+  --t-change: 160ms; /* new words, a number, a small panel */
+  --t-open: 260ms;   /* a sheet, a bar, the photo growing into its page */
+  --t-close: 140ms;  /* anything leaving. Always quicker than it came. */
+
+  --arrive: cubic-bezier(0.16, 1, 0.3, 1);   /* coming in */
+  --leave: cubic-bezier(0.4, 0, 1, 1);       /* going out */
+  --travel: cubic-bezier(0.3, 0, 0, 1);      /* one thing going from here to there */
+  --click: cubic-bezier(0.3, 1.3, 0.5, 1);   /* the date wheel only: passes the mark by a hair, then sits */
+  /* No linear() springs: released Safari runs them on the main thread and drops frames (WebKit bug 312407). */
+
+  --move: 1; /* how far things travel. 0 when the phone asks for less motion. */
+  --m-line: var(--line);
+  --m-mark: var(--blue);
+}
+@media (prefers-reduced-motion: reduce) { :root { --move: 0; } }
+
+/* 1. PRESS. Down is instant, up is eased, so even a quick tap is seen.
+   On: buttons, chips, choices, steppers, icon buttons. Cards: only the photo answers, never the words. */
+:is(.button, .chips button, .choice-row :is(span, button), .stepper button, .top-row button, .cart-link, .thumb > *, .stock-actions button, .menu summary, .tab-bar a) {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: scale var(--t-let-go) var(--arrive), background-color var(--t-tap), border-color var(--t-tap), color var(--t-tap);
+}
+:is(.button, .chips button, .stepper button, .top-row button, .cart-link, .thumb > *, .stock-actions button, .menu summary):active:not(:disabled),
+.choice-row label:active span, .choice-row button:active { scale: calc(1 - 0.03 * var(--move)); transition-duration: 0s; }
+.buy-bar .button:active { scale: calc(1 - 0.015 * var(--move)); } /* wide, so the same few pixels */
+.card { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.card .card-photo { transition: opacity var(--t-let-go); }
+.card:active .card-photo { opacity: 0.8; transition-duration: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.button, .chips button, .stepper button, .top-row button, .cart-link, .thumb > *, .stock-actions button):active:not(:disabled) { opacity: 0.75; }
+}
+
+/* 2. OPENING. <i class="opening" data-on> inside a card's photo while its page is on the way.
+   It waits 150ms, so a fast phone never sees it. */
+.opening { position: absolute; inset: auto 0 0; height: 3px; overflow: hidden; opacity: 0; color: var(--m-mark); }
+.opening::before { content: ""; position: absolute; inset: 0; width: 40%; background: currentColor; }
+.opening[data-on] { opacity: 1; transition: opacity var(--t-tap) 150ms; }
+.opening[data-on]::before { animation: opening 1.1s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
+@keyframes opening { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .opening[data-on]::before { width: 100%; animation: none; } }
+
+/* 3. PHOTO KEEPS ITS PLACE. carryPhotos() and landPhoto() make this copy and take it away again.
+   The new page is live under it from the first frame, and a tap or a scroll ends the flight. */
+.carried { position: fixed; z-index: 15; margin: 0; max-width: none; object-fit: fill; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+
+/* 4. THE DATE WINDOW. A number changes the way a watch's date does: one short, exact step.
+   <span class="date-window"><b key={n} data-was={before}>{n}</b></span>. Never counts up. No data-was: no motion. */
+.date-window { display: inline-block; overflow: clip; vertical-align: bottom; font-variant-numeric: tabular-nums; }
+.date-window > b { position: relative; display: inline-block; font-weight: inherit; }
+.date-window > b[data-was] { animation: date-change var(--t-change) var(--click); }
+.date-window > b[data-was]::before { content: attr(data-was); content: attr(data-was) / ""; position: absolute; right: 0; top: 100%; }
+.date-window > b[data-down] { animation-name: date-back; }
+.date-window > b[data-down]::before { top: auto; bottom: 100%; }
+@keyframes date-change { from { transform: translateY(-100%); } }
+@keyframes date-back { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .date-window > b[data-was] { animation: m-fade var(--t-change); } .date-window > b::before { display: none; } }
+
+/* 5. FRESH WORDS. Put key={text} and this class on any line that has just changed: a button's label,
+   the price a buyer will see, a status, an error, a new chip. Add the class only after a change, never on first show. */
+.fresh { animation: m-rise var(--t-change) var(--arrive); }
+span.fresh { display: inline-block; }
+@keyframes m-rise { from { opacity: 0; transform: translateY(calc(0.35em * var(--move))); } }
+@keyframes m-fade { from { opacity: 0; } }
+
+/* 6. TICK, drawn once. <svg class="tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg> */
+.tick { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2.25;  }
+.tick path { stroke-dasharray: 1; animation: tick 220ms 60ms var(--travel) both; }
+@keyframes tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .tick path { animation: m-fade var(--t-change); } }
+
+/* 8. THE LOUPE (signature). loupe() makes it. Hold a photo and a round glass shows that spot, above the finger. */
+.loupe-area { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.loupe { position: fixed; left: 0; top: 0; z-index: 20; width: 11rem; height: 11rem; pointer-events: none; will-change: transform; }
+.loupe > span { display: block; position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 50%; background: var(--silver);
+  box-shadow: 0 0 0 1px var(--m-line); transform-origin: 50% 100%; animation: loupe-in 170ms var(--arrive); }
+.loupe img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
+.loupe[data-off] > span { opacity: 0; transition: opacity var(--t-close) var(--leave); }
+@keyframes loupe-in { from { opacity: 0; transform: scale(calc(1 - 0.35 * var(--move))); } }
+
+/* 9. BARS AND SHEETS. */
+.bulk, .toast { animation: m-up var(--t-open) var(--arrive); }
+@keyframes m-up { from { opacity: 0; transform: translateY(calc(100% * var(--move))); } }
+.menu[open] > div { transform-origin: var(--from, 0 0); animation: m-menu var(--t-change) var(--arrive); }
+@keyframes m-menu { from { opacity: 0; transform: scale(calc(1 - 0.06 * var(--move))); } }
+.quick-edit, details.more[open] > :not(summary) { animation: m-fade var(--t-change); }
+@media (max-width: 47.99rem) { .filter-choices.is-open { animation: m-sheet var(--t-open) var(--arrive); } }
+@keyframes m-sheet { from { opacity: 0; transform: translateY(calc(2.5rem * var(--move))); } }
+
+/* 10. TOAST. A line above the thumb that stays until he acts: no countdown to beat. */
+.toast { position: fixed; inset: auto 0 0; z-index: 7; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding: 0.6rem var(--edge) calc(0.6rem + env(safe-area-inset-bottom)); background: var(--ink); color: #fff; font-size: var(--text); font-weight: 400; text-align: left; }
+.toast > span { flex: 1 1 100%; }
+.toast :is(a, button) { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; background: none; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+.toast :focus-visible { outline-color: #fff; }
+
+/* 12. LOOK HERE, instead of shaking. pointAt() scrolls to the first thing to fix, focuses it and rings it once. */
+.look-here { position: relative; }
+.look-here::after { content: ""; position: absolute; inset: -6px; border: 2px solid var(--m-mark); pointer-events: none; opacity: 0; animation: look-here 900ms ease-out; }
+@keyframes look-here { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 13. A finished job stays a moment as a finished job, then is gone next time. */
+.task-done { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; }
+.task-done span { position: relative; opacity: 0.7; }

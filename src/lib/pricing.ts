@@ -1,6 +1,8 @@
 import type { CartItem, Promo, Watch, WatchStatus, WatchSummary } from "./types";
 
 export const MAX_ITEMS = 12;
+/** The budgets buyers can choose, in rupees. */
+export const BUDGETS = [5000, 10000, 15000, 25000, 40000];
 
 export const today = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
@@ -33,7 +35,7 @@ export function availability(status: WatchStatus, orderDays: number | null) {
 
 export const summarise = (w: Watch): WatchSummary => ({
   id: w.id, slug: w.slug, brand: w.brand, name: w.name, reference: w.reference, gender: w.gender,
-  price: w.price, status: w.status, orderDays: w.orderDays, was: wasPrice(w), image: w.images[0] ?? null,
+  price: w.price, status: w.status, orderDays: w.orderDays, was: wasPrice(w), image: w.images[0] ?? null, frame: w.frame, film: Boolean(w.video),
 });
 
 export function whatsappLink(number: string, message: string) {
@@ -58,16 +60,19 @@ const describe = (w: Watch, url: string) => [
 ].filter(Boolean).join("\n");
 
 export const watchMessage = (shopName: string, w: Watch, url: string) =>
-  `Hi ${shopName}, I want to buy this watch:\n\n${describe(w, url)}\n\nIs it available?`;
+  `Hi ${shopName}, is this watch available?\n\n${describe(w, url)}`;
 
 export const videoMessage = (shopName: string, w: Watch, url: string) =>
   `Hi ${shopName}, can you show me this watch on a live video?\n\n${describe(w, url)}`;
 
 const line = (i: CartItem) => `${i.brand} ${i.name}${i.reference ? ` (${i.reference})` : ""}, ${rupees(i.price)}`;
 
-/** One watch reads as an order. Several read as a question, so no total is shown. */
+/** Both read as a question: a message costs a stranger less courage than an order. */
 export function cartMessage(shopName: string, items: CartItem[], url: string) {
   if (items.length === 1)
-    return `Hi ${shopName}, I want to buy this watch:\n\n${line(items[0])}\n\nMy list: ${url}\n\nIs it available?`;
+    return `Hi ${shopName}, is this watch available?\n\n${line(items[0])}\n\nMy list: ${url}`;
   return `Hi ${shopName}, help me choose between these:\n\n${items.map((i, n) => `${n + 1}. ${line(i)}`).join("\n")}\n\nMy list: ${url}`;
 }
+
+/** Sample listings are for trying the website. Search engines are asked to leave them out. */
+export const isSample = (slug: string) => slug.startsWith("demo-");

@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart, ShareButton, WhatsAppButton } from "@/components/buttons";
 import { Gallery } from "@/components/gallery";
-import { ChatIcon, VideoIcon } from "@/components/icons";
-import { ShopCard, Terms } from "@/components/shop-info";
-import { Facts, Price, Title, WatchGrid } from "@/components/watch-card";
-import { getWatch, loadShop } from "@/lib/data";
-import { rupees, siteUrl, summarise, videoMessage, wasPrice, watchMessage } from "@/lib/pricing";
+import { ChatIcon, RightIcon, ShareIcon, VideoIcon } from "@/components/icons";
+import { RealSize } from "@/components/real-size";
+import { Terms } from "@/components/shop-info";
+import { Price, Proof, Title, WatchGrid } from "@/components/watch-card";
+import { getSettings, getWatch, loadShop } from "@/lib/data";
+import { specLines } from "@/lib/specs";
+import { isSample, rupees, siteUrl, summarise, videoMessage, wasPrice, watchMessage } from "@/lib/pricing";
 
 export const revalidate = 3600;
 // Watch pages are made on first visit and then kept, so there is nothing to list at build time.
@@ -18,14 +20,18 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const watch = await getWatch((await params).slug);
+  const [watch, settings] = await Promise.all([getWatch((await params).slug), getSettings()]);
   if (!watch) return { title: "Watch not found" };
   const title = `${watch.brand} ${watch.name}`;
   const description = watch.description.slice(0, 155) || `${title}, ${rupees(watch.price)}.`;
   return {
     title, description, alternates: { canonical: `/watch/${watch.slug}` },
-    // The small copy is what WhatsApp shows when the link is shared.
-    openGraph: { title: `${title}, ${rupees(watch.price)}`, description, images: watch.images.slice(0, 1).map((id) => `/img/${id}-s`) },
+    ...(isSample(watch.slug) && { robots: { index: false } }),
+    // The "-p" copy is made for WhatsApp and iMessage previews: large enough to look sharp, small enough to be used.
+    openGraph: {
+      title: `${title}, ${rupees(watch.price)}`, description, type: "website", locale: "en_IN", url: `/watch/${watch.slug}`, siteName: settings.shopName,
+      images: watch.images.length ? [`/img/${watch.images[0]}-p`] : ["/share.jpg"],
+    },
   };
 }
 
@@ -47,12 +53,8 @@ export default async function WatchPage({ params }: Props) {
       || Math.abs(a.price - watch.price) - Math.abs(b.price - watch.price))
     .slice(0, 4);
   const moreOfBrand = visible.some((w) => w.id !== watch.id && w.brand === watch.brand);
-  const specs = watch.specs.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
-    const at = line.indexOf(":");
-    return at > 0 ? [line.slice(0, at), line.slice(at + 1).trim()] : ["Also", line];
-  });
+  const specs = specLines(watch.specs);
   if (watch.reference) specs.unshift(["Model number", watch.reference]);
-  const buy = <><ChatIcon />{sold ? "Sold. Ask for another" : "Buy on WhatsApp"}</>;
 
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Product", name: title, sku: watch.reference || String(watch.id),
@@ -64,65 +66,62 @@ export default async function WatchPage({ params }: Props) {
     },
   };
 
+  // When this one is gone, what else there is comes before its details.
+  const more = similar.length > 0 && (
+    <section className="section is-wide">
+      <div className="section-head">
+        <h2>Similar watches</h2>
+        {moreOfBrand
+          ? <Link href={`/watches?brand=${encodeURIComponent(watch.brand)}`}>All {watch.brand}</Link>
+          : <Link href="/watches">All watches</Link>}
+      </div>
+      <WatchGrid watches={similar.map(summarise)} />
+    </section>
+  );
+
   return (
     <>
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article className="product">
-        <Gallery images={watch.images} title={title} />
-        <div className="product-info">
+        <Gallery images={watch.images} kinds={watch.kinds} frame={watch.frame} video={watch.video} title={title} />
+        <div className="product-text">
           <h1><Title brand={watch.brand} name={watch.name} /></h1>
-          <Price price={watch.price} was={wasPrice(watch)} full />
+          {sold && <p className="sold-line">Sold</p>}
+          <Price price={watch.price} was={sold ? null : wasPrice(watch)} full />
           {watch.promoTitle && !sold && <p className="muted">Offer price: {watch.promoTitle}.</p>}
-          <Facts watch={watch} />
-          {/* A phone already has this button in the bar at the bottom. */}
-          <div className={sold ? "buy" : "buy also-in-bar"}>
-            <WhatsAppButton className="button button-buy" number={s.whatsapp} message={message} counts={String(watch.id)}>
-              {buy}
+          {!sold && <Proof watch={watch} />}
+          {/* On a phone this is the bar at the bottom. It comes right after the price for a screen reader too. */}
+          <div className={sold ? "buy" : "buy buy-bar"}>
+            <WhatsAppButton number={s.whatsapp} message={message} counts={String(watch.id)}>
+              {!sold && <strong aria-hidden="true">{rupees(watch.price)}<small>{watch.status === "in_shop" ? "In the shop" : watch.orderDays ? `On order, ${watch.orderDays} days` : "On order"}</small></strong>}<span><ChatIcon />{sold ? "Sold. Ask for another" : "Ask on WhatsApp"}</span>
             </WhatsAppButton>
           </div>
-          <div className="actions">
+          <p className="note">Only a message. You pay nothing here. {s.replyNote || `Shop hours: ${s.hours}.`}</p>
+          <ul className="rows acts">
             {/* Only a watch that is here can be shown on video. */}
             {watch.status === "in_shop" && (
-              <WhatsAppButton className="button button-quiet ask-video" number={s.whatsapp} counts={String(watch.id)}
-                message={videoMessage(s.shopName, watch, url)}>
-                <VideoIcon />Ask for a live video
-              </WhatsAppButton>
+              <li>
+                <WhatsAppButton className="" number={s.whatsapp} counts={String(watch.id)} message={videoMessage(s.shopName, watch, url)}>
+                  <VideoIcon /><span>See it on a live video<small>The watch, box, bill and warranty card</small></span><RightIcon />
+                </WhatsAppButton>
+              </li>
             )}
-            {!sold && <AddToCart id={watch.id} />}
-            <ShareButton title={`${title}, ${rupees(watch.price)}`} url={url}>Share with family</ShareButton>
-          </div>
-          <p className="note">
-            Opens a chat with {s.shopName}. You pay nothing here. {s.replyNote || `Shop hours: ${s.hours}.`}
-          </p>
+            <li><ShareButton className="" title={`Yeh watch kaisi lagi? ${title}, ${rupees(watch.price)}`} url={url}><ShareIcon /><span>Ask your family</span><RightIcon /></ShareButton></li>
+            {!sold && <li><AddToCart id={watch.id} row /></li>}
+          </ul>
           {watch.description && <p className="prose">{watch.description}</p>}
-          {specs.length > 0 && (
-            <dl>{specs.map(([k, v], i) => <div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          )}
         </div>
-        <div className="product-shop">
-          <ShopCard settings={s} />
-          <h2>Payment, delivery and returns</h2>
+        {sold ? more : <RealSize mm={Number.parseFloat(specs.find(([k]) => k === "Dial size")?.[1] ?? "")} image={watch.images[0]} frame={watch.frame} />}
+        <section className="details">
+          <h2>Details</h2>
+          <dl>
+            {specs.map(([k, v], i) => <div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
           <Terms settings={s} />
-        </div>
-      </article>
-      {!sold && (
-        <div className="buy-bar">
-          <strong>{rupees(watch.price)}</strong>
-          <WhatsAppButton number={s.whatsapp} message={message} counts={String(watch.id)}>{buy}</WhatsAppButton>
-        </div>
-      )}
-      {similar.length > 0 && (
-        <section className="section">
-          <div className="section-head">
-            <h2>Similar watches</h2>
-            {moreOfBrand
-              ? <Link href={`/watches?brand=${encodeURIComponent(watch.brand)}`}>All {watch.brand}</Link>
-              : <Link href="/watches">All watches</Link>}
-          </div>
-          <WatchGrid watches={similar.map(summarise)} />
         </section>
-      )}
+      </article>
+      {!sold && more}
     </>
   );
 }

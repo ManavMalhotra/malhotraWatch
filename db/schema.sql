@@ -85,3 +85,33 @@ create table if not exists limits (
   expires_at timestamptz not null,
   primary key (key, slot)
 );
+
+-- Added for the shop's own bookkeeping. `cost` is private and never leaves the admin.
+alter table watches add column if not exists pieces integer not null default 1 check (pieces >= 0);
+alter table watches add column if not exists cost integer;
+-- In the Bin since then. It is emptied after 30 days.
+alter table watches add column if not exists deleted_at timestamptz;
+
+alter table carts add column if not exists status text not null default 'new' check (status in ('new', 'talking', 'sold', 'lost'));
+alter table carts add column if not exists note text not null default '';
+
+-- One row for each piece sold. The title and price stay as they were on that day.
+create table if not exists sales (
+  id serial primary key,
+  watch_id integer,
+  title text not null,
+  price integer not null check (price > 0),
+  cost integer,
+  took integer not null default 0,
+  source text not null default 'shop',
+  note text not null default '',
+  sold_on text not null
+);
+create index if not exists sales_day on sales (sold_on desc);
+
+-- Where the dial is in a photo, and what the photo shows.
+alter table images add column if not exists frame text not null default '';
+alter table watch_images add column if not exists kind text not null default '';
+
+-- 2026-12-26: one short video for each watch. The number is that of its still picture in `images`; the film is stored beside it.
+alter table watches add column if not exists video text not null default '';

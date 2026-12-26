@@ -19,7 +19,16 @@ export type Watch = {
   orderDays: number | null;
   featured: boolean;
   images: string[];
+  /** What each photo shows, in the same order. Empty when he did not say. */
+  kinds: string[];
+  /** Where the dial is in the first photo. See frame.ts. */
+  frame: string;
+  /** A short film, under the number of its still picture. Empty when there is none. */
+  video: string;
   collectionIds: number[];
+  pieces: number;
+  /** What the shop paid. For the admin only: never give it to a public page. */
+  cost: number | null;
 };
 
 export type Collection = {
@@ -48,6 +57,8 @@ export type Promo = {
 
 export type Settings = {
   shopName: string;
+  /** One line at the top of every page, such as a holiday. */
+  notice: string;
   whatsapp: string;
   phone: string;
   address: string;
@@ -68,7 +79,7 @@ export type Settings = {
 /** What the browser needs to draw a watch in a list or cart. */
 export type WatchSummary = Pick<
   Watch,
-  "id" | "slug" | "brand" | "name" | "reference" | "gender" | "price" | "status" | "orderDays"
-> & { was: number | null; image: string | null };
+  "id" | "slug" | "brand" | "name" | "reference" | "gender" | "price" | "status" | "orderDays" | "frame"
+> & { was: number | null; image: string | null; film: boolean };
 
 export type CartItem = { id: number; brand: string; name: string; reference: string; price: number };

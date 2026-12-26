@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { ChatIcon } from "@/components/icons";
-import { Terms } from "@/components/shop-info";
+import { ChatIcon, PhoneIcon, PinIcon, RightIcon } from "@/components/icons";
+import { ShopDay } from "@/components/shop-day";
+import { callLink, mapLink, Terms } from "@/components/shop-info";
 import { getSettings, shopPhotos } from "@/lib/data";
 import { whatsappLink } from "@/lib/pricing";
 
@@ -9,30 +10,23 @@ export const metadata: Metadata = { title: "Visit us" };
 export default async function Visit() {
   const s = await getSettings();
   const photos = shopPhotos(s);
-  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.shopName} ${s.address}`)}`;
   return (
-    <div className="section page visit">
-      <div className="visit-top">
-        <div>
-          <h1>Visit us</h1>
-          <address>{s.address}</address>
-          <p>{s.hours}</p>
-          {s.replyNote && <p>{s.replyNote}</p>}
-          <div className="actions">
-            <a className="button" href={map} target="_blank" rel="noopener">Open in Google Maps</a>
-            <a className="button button-quiet" href={`tel:${s.phone.replace(/\s/g, "")}`}>Call {s.phone}</a>
-            <a className="button button-quiet" target="_blank" rel="noopener"
-              href={whatsappLink(s.whatsapp, `Hi ${s.shopName}, I want to visit the shop.`)}><ChatIcon />WhatsApp</a>
-          </div>
-        </div>
-        {photos.length > 0 && (
-          <ul className="shop-photos">
-            {photos.map((id, i) => (
-              <li key={id}><img src={`/img/${i ? `${id}-s` : id}`} alt={`Our shop, photo ${i + 1} of ${photos.length}`} loading={i ? "lazy" : "eager"} /></li>
-            ))}
-          </ul>
-        )}
-      </div>
+    <div className="page visit">
+      <h1>Visit us</h1>
+      {photos.length > 1 && (
+        <ul className="shop-photos">
+          {photos.slice(1).map((id, i) => <li key={id}><img src={`/img/${id}-s`} alt={`Our shop, photo ${i + 2} of ${photos.length}`} loading="lazy" /></li>)}
+        </ul>
+      )}
+      <address>{s.address}</address>
+      <ShopDay hours={s.hours} />
+      {s.replyNote && <p>{s.replyNote}</p>}
+      <ul className="rows">
+        <li><a href={mapLink(s)} target="_blank" rel="noopener"><PinIcon /><span>Open in Google Maps</span><RightIcon /></a></li>
+        <li><a href={`https://maps.apple.com/?q=${encodeURIComponent(`${s.shopName}, ${s.address}`)}`} target="_blank" rel="noopener"><PinIcon /><span>Open in Apple Maps</span><RightIcon /></a></li>
+        <li><a href={callLink(s.phone)}><PhoneIcon /><span>Call {s.phone}</span><RightIcon /></a></li>
+        <li><a rel="noopener" href={whatsappLink(s.whatsapp, `Hi ${s.shopName}, I want to visit the shop.`)}><ChatIcon /><span>Tell us you are coming<small>We keep the watch ready for you to try</small></span><RightIcon /></a></li>
+      </ul>
       {s.about && <><h2>About the shop</h2><p className="prose">{s.about}</p></>}
       <div id="policies">
         <h2>Payment, delivery and returns</h2><Terms settings={s} />

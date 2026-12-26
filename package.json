@@ -11,11 +11,14 @@
     "typecheck": "tsc --noEmit",
     "db:setup": "node --env-file=.env.local scripts/db-setup.mjs",
     "demo:add": "node --env-file=.env.local scripts/demo.mjs add",
-    "demo:remove": "node --env-file=.env.local scripts/demo.mjs remove"
+    "demo:remove": "node --env-file=.env.local scripts/demo.mjs remove",
+    "demo:add:live": "node --env-file=.env.live scripts/demo.mjs add live",
+    "demo:remove:live": "node --env-file=.env.live scripts/demo.mjs remove live"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
     "@vinext/cloudflare": "^1.5.1",
+    "mediabunny": "1.66.8",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

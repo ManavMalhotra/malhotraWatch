@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Collections" };
 export default async function Collections() {
   const filled = (await loadShop()).shownCollections.filter((c) => c.total > 0);
   return (
-    <div className="section page">
+    <div className="page is-wide">
       <h1>Collections</h1>
       {filled.length ? <CollectionList collections={filled} /> : <p className="empty">No collections yet.</p>}
     </div>

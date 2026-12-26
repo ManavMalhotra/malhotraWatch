@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { AddToCart, AnyModel, WhatsAppButton } from "@/components/buttons";
 import { CollectionList } from "@/components/collection-list";
-import { ChatIcon } from "@/components/icons";
+import { Finder } from "@/components/finder";
+import { ChatIcon, RightIcon, TagIcon } from "@/components/icons";
+import { NoPhoto } from "@/components/no-photo";
+import { Opening } from "@/components/opening";
+import { Photo } from "@/components/photo";
+import { ShopDay } from "@/components/shop-day";
 import { Terms } from "@/components/shop-info";
-import { Facts, NoPhoto, Price, Title, WatchGrid } from "@/components/watch-card";
-import { loadShop, shopPhotos } from "@/lib/data";
+import { Price, Title, WatchGrid } from "@/components/watch-card";
+import { loadShop } from "@/lib/data";
 import { formatDate, siteUrl, summarise, wasPrice, watchMessage } from "@/lib/pricing";
 
 export default async function Home() {
@@ -12,74 +17,70 @@ export default async function Home() {
   const forSale = visible.filter((w) => w.status !== "sold");
   // The first screen shows one real watch: a featured one with a photo if there is one.
   const lead = forSale.find((w) => w.featured && w.images.length) ?? forSale.find((w) => w.images.length) ?? forSale[0];
-  const rest = forSale.filter((w) => w !== lead).slice(0, 8);
+  const rest = forSale.filter((w) => w !== lead);
+  // Five to a block keeps every row full: one large tile and four small ones.
+  const shown = rest.slice(0, rest.length >= 10 ? 10 : rest.length >= 5 ? 5 : rest.length);
+  const here = shown.every((w) => w.status === "in_shop");
   const filled = shownCollections.filter((c) => c.total > 0).slice(0, 5);
-  const [shopFront] = shopPhotos(s);
 
   return (
     <>
-      <section className="lead">
-        <div className="lead-intro">
-          <h1>{s.heroTitle}</h1>
-          {lead && <p>{s.heroText}</p>}
-        </div>
-        {lead && (
-          <article className="lead-watch">
-            <Link href={`/watch/${lead.slug}`} className="lead-photo" aria-label={`${lead.brand} ${lead.name}`}>
-              {lead.images[0]
-                ? <img src={`/img/${lead.images[0]}`} alt="" fetchPriority="high" />
-                : <NoPhoto />}
-            </Link>
-            <div className="lead-info">
-              <h2><Link href={`/watch/${lead.slug}`}><Title brand={lead.brand} name={lead.name} /></Link></h2>
-              <Price price={lead.price} was={wasPrice(lead)} full />
-              <Facts watch={lead} />
-              <div className="actions">
-                <WhatsAppButton number={s.whatsapp} counts={String(lead.id)}
-                  message={watchMessage(s.shopName, lead, `${siteUrl()}/watch/${lead.slug}`)}>
-                  <ChatIcon />Buy on WhatsApp
-                </WhatsAppButton>
-                <AddToCart id={lead.id} />
-              </div>
+      {lead ? (
+        <section className="lead">
+          <ShopDay hours={s.hours} place="Bhajanpura, Delhi" />
+          <Link href={`/watch/${lead.slug}`} className="lead-photo" aria-label={`${lead.brand} ${lead.name}`}>
+            {lead.images[0] ? <Photo id={lead.images[0]} frame={lead.frame} large first /> : <NoPhoto />}
+            <Opening />
+          </Link>
+          <div className="lead-text">
+            <h2><Link href={`/watch/${lead.slug}`}><Title brand={lead.brand} name={lead.name} /></Link></h2>
+            <Price price={lead.price} was={wasPrice(lead)} full />
+            <div className="pair-buttons">
+              <WhatsAppButton number={s.whatsapp} counts={String(lead.id)}
+                message={watchMessage(s.shopName, lead, `${siteUrl()}/watch/${lead.slug}`)}>
+                <ChatIcon />Ask on WhatsApp
+              </WhatsAppButton>
+              <AddToCart id={lead.id} />
             </div>
-          </article>
-        )}
-        {!lead && <p className="empty">Our watches will be here soon. Until then, message us on WhatsApp and we will send you photos.</p>}
-      </section>
-
-      {livePromos.map((p) => (
-        <section className={`offer${p.imageId ? " has-image" : ""}`} key={p.id}>
-          {p.imageId && <img src={`/img/${p.imageId}`} alt="" loading="lazy" />}
-          <div>
-            <h2>{p.title}</h2>
-            {p.body && <p>{p.body}</p>}
-            <p className="muted">{p.percent > 0 && `${p.percent}% off. `}Ends {formatDate(p.endsOn)}.</p>
-            <Link className="button button-quiet" href={p.collectionSlug ? `/collections/${p.collectionSlug}` : "/watches"}>
-              See the offer
-            </Link>
+            {livePromos.length > 0 && (
+              <ul className="rows">
+                {livePromos.slice(0, 2).map((p) => (
+                  <li key={p.id}>
+                    <Link href={p.collectionSlug ? `/collections/${p.collectionSlug}` : "/watches"}>
+                      <TagIcon /><span>{p.title}{p.percent > 0 && `, ${p.percent}% off`}<small>Ends {formatDate(p.endsOn)}</small></span><RightIcon />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
-      ))}
+      ) : null}
 
-      {rest.length > 0 && (
-        <section className="section">
-          <div className="section-head"><h2>More watches</h2><Link href="/watches">All watches</Link></div>
-          <WatchGrid watches={rest.map(summarise)} />
+      <section className="say">
+        <h1>{s.heroTitle}</h1>
+        <p>{lead ? s.heroText : "Our watches will be here soon. Until then, message us on WhatsApp and we will send you photos."}</p>
+      </section>
+
+      {shown.length > 0 && (
+        <section className="section is-wide">
+          <div className="section-head"><h2>{here ? "In the shop now" : "More watches"}</h2><Link href="/watches">All {forSale.length}</Link></div>
+          <WatchGrid watches={shown.map(summarise)} lead={shown.length % 5 === 0} />
         </section>
       )}
 
-      <section className="section after">
-        <AnyModel number={s.whatsapp} shopName={s.shopName} />
-      </section>
+      <Finder watches={forSale} />
+
+      <section className="section"><AnyModel number={s.whatsapp} shopName={s.shopName} /></section>
 
       {filled.length > 0 && (
-        <section className="section after">
+        <section className="section is-wide">
           <div className="section-head"><h2>Collections</h2><Link href="/collections">All collections</Link></div>
           <CollectionList collections={filled} />
         </section>
       )}
 
-      <section className="section before-paying">
+      <section className="section split">
         <h2>Before you pay</h2>
         <Terms settings={s}>
           <div>
@@ -87,15 +88,6 @@ export default async function Home() {
             <dd>If the watch is in the shop, come and see it, or ask for a live video of it with the bill and warranty card.</dd>
           </div>
         </Terms>
-      </section>
-
-      <section className={`visit-band${shopFront ? " has-photo" : ""}`}>
-        {shopFront && <img src={`/img/${shopFront}`} alt={`Our shop, ${s.shopName}`} loading="lazy" />}
-        <div>
-          <h2>Come and try it on.</h2>
-          <address>{s.address}<br />{s.hours}</address>
-          <Link className="button button-light" href="/visit">Plan your visit</Link>
-        </div>
       </section>
     </>
   );

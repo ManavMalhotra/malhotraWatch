@@ -6,6 +6,7 @@ import { availability, rupees } from "@/lib/pricing";
 import type { WatchSummary } from "@/lib/types";
 import { ShareButton } from "./buttons";
 import { cartNow, getRef, setCart, useCart } from "./cart-store";
+import { Photo } from "./photo";
 import { Title } from "./watch-card";
 
 async function save(ids: number[], share: boolean) {
@@ -28,6 +29,7 @@ export function ListActions({ ids }: { ids: number[] }) {
   const [busy, setBusy] = useState<"" | "send" | "share">("");
   const [link, setLink] = useState("");
   const [error, setError] = useState("");
+  const [ready, setReady] = useState("");
 
   async function run(what: "send" | "share") {
     setBusy(what);
@@ -36,9 +38,10 @@ export function ListActions({ ids }: { ids: number[] }) {
       const result = await save(ids, what === "share");
       if (what === "send") {
         // Moving this page to WhatsApp works where opening a new window is blocked.
+        // An iPhone may refuse that after waiting for the internet, so the button also becomes a plain link.
+        setReady(result.whatsapp);
         location.href = result.whatsapp;
-        // WhatsApp takes a moment to come up. After that the button works again.
-        setTimeout(() => setBusy(""), 4000);
+        setBusy("");
         return;
       }
       setLink(result.url);
@@ -51,9 +54,11 @@ export function ListActions({ ids }: { ids: number[] }) {
   return (
     <div className="list-actions">
       <div className="actions">
-        <button type="button" className="button" disabled={busy !== ""} onClick={() => run("send")}>
-          {busy === "send" ? "Opening WhatsApp…" : "Send on WhatsApp"}
-        </button>
+        {ready ? <a className="button" href={ready} rel="noopener"><span className="fresh">Open WhatsApp</span></a> : (
+          <button type="button" className="button" disabled={busy !== ""} onClick={() => run("send")}>
+            {busy === "send" ? "Opening WhatsApp…" : "Send on WhatsApp"}
+          </button>
+        )}
         {!link && (
           <button type="button" className="button button-quiet" disabled={busy !== ""} onClick={() => run("share")}>
             {busy === "share" ? "Making the link…" : "Make a link to share"}
@@ -63,7 +68,7 @@ export function ListActions({ ids }: { ids: number[] }) {
       {link && (
         <p className="share-link">
           <a href={link}>{link}</a>
-          <ShareButton title="Which one should I get?" url={link}>Share this link</ShareButton>
+          <ShareButton title="Inme se kaunsi achhi lagi?" url={link}>Share this link</ShareButton>
         </p>
       )}
       {error && <p className="form-error" role="alert">{error}</p>}
@@ -127,7 +132,7 @@ export function CartView() {
   const rows = shown.map((w) => (
     <li key={w.id}>
       <Link href={`/watch/${w.slug}`} className="cart-photo" tabIndex={-1} aria-hidden="true">
-        {w.image && <img src={`/img/${w.image}-s`} alt="" />}
+        {w.image && <Photo id={w.image} frame={w.frame} />}
       </Link>
       <div>
         <Link href={`/watch/${w.slug}`}><Title brand={w.brand} name={w.name} /></Link>

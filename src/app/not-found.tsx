@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
+import { Missing } from "@/components/missing";
+import { getSettings } from "@/lib/data";
 
-export default function NotFound() {
+/** For addresses outside the shop's own pages, which have no header. */
+export default async function NotFound() {
+  const { shopName } = await getSettings();
   return (
-    <main className="section page">
-      <h1>We can’t find that page</h1>
-      <p>The watch may have been removed. We may still be able to get it, so ask us on WhatsApp.</p>
-      <Link className="button" href="/watches">See all watches</Link>
-    </main>
+    <div className="site">
+      <header className="top"><div className="top-row"><Link href="/" className="top-logo" aria-label={`${shopName}, home`}><Logo name={shopName} /></Link></div></header>
+      <main><Missing /></main>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { deletePromo, savePromo } from "@/app/admin/actions";
-import { AdminForm, DeleteButton, PhotoPicker } from "@/components/admin-form";
+import { AdminForm, BackLink, DeleteButton, PhotoPicker } from "@/components/admin-form";
 import { requireAdmin } from "@/lib/auth";
 import { loadShop } from "@/lib/data";
 import { today } from "@/lib/pricing";
@@ -13,6 +13,7 @@ export default async function EditOffer({ params }: { params: Promise<{ id: stri
   if (!p && id !== "new") notFound();
   return (
     <>
+      <BackLink href="/admin/offers">Offers</BackLink>
       <h1>{p ? p.title : "Add an offer"}</h1>
       <AdminForm action={savePromo.bind(null, p?.id ?? null)} submit="Save offer">
         <label>Offer name<input name="title" required maxLength={80} defaultValue={p?.title} placeholder="Wedding season offer" /></label>
@@ -32,7 +33,7 @@ export default async function EditOffer({ params }: { params: Promise<{ id: stri
         <PhotoPicker name="image" label="Banner photo" initial={p?.imageId ? [p.imageId] : []} />
         <label className="check"><input type="checkbox" name="active" defaultChecked={p?.active ?? true} />Offer is on</label>
       </AdminForm>
-      {p && <DeleteButton action={deletePromo.bind(null, p.id)} what="this offer" />}
+      {p && <div className="form-end"><DeleteButton action={deletePromo.bind(null, p.id)} what="this offer" /></div>}
     </>
   );
 }

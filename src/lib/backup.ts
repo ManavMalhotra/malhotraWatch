@@ -4,7 +4,7 @@ import { transaction } from "./db";
 import { today } from "./pricing";
 import { bucket } from "./storage";
 
-const TABLES = ["settings", "watches", "watch_images", "collections", "collection_watches", "promos", "carts", "stats"];
+const TABLES = ["settings", "watches", "watch_images", "collections", "collection_watches", "promos", "carts", "stats", "sales", "images"];
 
 export async function makeBackup() {
   const rows = await transaction(TABLES.map((t) => [`select * from ${t}`]));

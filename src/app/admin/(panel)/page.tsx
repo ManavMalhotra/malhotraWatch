@@ -1,72 +1,88 @@
 import Link from "next/link";
-import { Done } from "@/components/done";
-import { PlusIcon, StarIcon } from "@/components/icons";
+import { PlusIcon } from "@/components/icons";
+import { FreshOnReturn, Tasks } from "@/components/tasks";
 import { requireAdmin } from "@/lib/auth";
 import { weeklyBackup } from "@/lib/backup";
+import { recentCarts } from "@/lib/carts";
 import { loadShop, missingAnswers } from "@/lib/data";
-import { availability, rupees } from "@/lib/pricing";
-import type { WatchStatus } from "@/lib/types";
-import { setWatchFlag } from "../actions";
+import { formatDate, rupees, today } from "@/lib/pricing";
+import { salesIn, shiftMonth, thisMonth, totals } from "@/lib/sales";
+import { compare, daysAgo, topSince } from "@/lib/stats";
 
-const TONE: Record<WatchStatus, string> = { in_shop: "available", on_order: "available", sold: "sold", hidden: "hidden" };
+const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
 
-type Props = { searchParams: Promise<{ q?: string; saved?: string; deleted?: string }> };
-
-export default async function AdminWatches({ searchParams }: Props) {
+export default async function AdminHome() {
   await requireAdmin();
   await weeklyBackup().catch(console.error);
-  const { q: typed, saved, deleted } = await searchParams;
-  const q = String(typed ?? "").trim().toLowerCase();
-  const { watches: all, settings } = await loadShop();
+  const month = thisMonth();
+  const [{ watches, settings, livePromos }, counts, sold, soldBefore, carts, top] = await Promise.all([
+    loadShop(), compare(daysAgo(29), daysAgo(59)), salesIn(month), salesIn(shiftMonth(month, -1)), recentCarts("", "new"), topSince("wa", daysAgo(29)),
+  ]);
+  const open = watches.filter((w) => w.status === "in_shop" || w.status === "on_order");
+  const noPhoto = open.filter((w) => !w.images.length).length;
+  const loss = open.filter((w) => w.cost !== null && w.price <= w.cost);
+  const ending = livePromos.filter((p) => p.endsOn <= daysAgo(-3));
   const missing = missingAnswers(settings);
-  const done = all.find((w) => String(w.id) === saved);
-  const watches = q ? all.filter((w) => `${w.brand} ${w.name} ${w.reference}`.toLowerCase().includes(q)) : all;
+
+  // Only things he can act on, each with the page where he does it.
+  const tasks: [href: string, text: string][] = [
+    ...(carts.length ? [["/admin/carts", `Reply to ${many(carts.length, "new enquiry", "new enquiries")}`] as [string, string]] : []),
+    ...(loss.length ? [["/admin/watches?show=loss", `${many(loss.length, "watch sells", "watches sell")} at or below what you paid`] as [string, string]] : []),
+    ...(noPhoto ? [["/admin/watches?show=nophoto", `Add photos to ${many(noPhoto, "watch", "watches")}`] as [string, string]] : []),
+    ...(!open.length ? [["/admin/watches/new", "Put up the first watch"] as [string, string]] : []),
+    ...(missing.length ? [["/admin/shop", `Tell buyers about ${new Intl.ListFormat("en-IN").format(missing)}`] as [string, string]] : []),
+    ...ending.map((p) => [`/admin/offers/${p.id}`, `${p.title} ends ${p.endsOn === today() ? "today" : formatDate(p.endsOn)}`] as [string, string]),
+  ];
+
+  const kind = (k: string) => counts.find((c) => c.kind === k) ?? { now: 0, old: 0 };
+  const now = totals(sold);
+  const old = totals(soldBefore);
+  const names = new Map(watches.map((w) => [String(w.id), w]));
+  const wanted = top.flatMap((t) => { const w = names.get(t.key); return w ? [{ w, n: t.n }] : []; }).slice(0, 5);
+
   return (
     <>
       <div className="admin-head">
-        <h1>Watches</h1>
+        <h1>Home</h1>
         <Link className="button" href="/admin/watches/new"><PlusIcon />Add watch</Link>
       </div>
-      <Done deleted={deleted} />
-      {done && (
-        <div className="form-ok" role="status">
-          <p>Saved. {done.brand} {done.name} is {done.status === "hidden" ? "hidden, so buyers cannot see it" : "on the website"}.</p>
-          <p className="form-links">
-            {done.status !== "hidden" && <Link href={`/watch/${done.slug}`} target="_blank">See it</Link>}
-            <Link href={`/admin/watches/new?like=${done.id}`}>Add another like this</Link>
-          </p>
-        </div>
-      )}
-      {missing.length > 0 && (
-        <p className="form-note">
-          Buyers look for these and cannot find them yet: {new Intl.ListFormat("en-IN").format(missing)}.{" "}
-          <Link href="/admin/shop">Add them</Link>
-        </p>
-      )}
-      <form className="admin-search"><input type="search" name="q" defaultValue={q} placeholder="Find a watch" aria-label="Find a watch" /><button className="button button-quiet">Find</button></form>
-      {!watches.length && <p className="empty">{q ? "No watch matches that." : "No watches yet. Tap “Add watch” to put up the first one."}</p>}
-      <ul className="rows">
-        {watches.map((w) => (
-          <li key={w.id}>
-            <Link className="row-main" href={`/admin/watches/${w.id}`}>
-              <span className="row-photo">{w.images[0] && <img src={`/img/${w.images[0]}-s`} alt="" loading="lazy" />}</span>
-              <span>
-                <b>{w.brand} {w.name}</b>
-                <span className="muted">{rupees(w.price)}{w.price < w.basePrice && ` (offer, normally ${rupees(w.basePrice)})`}</span>
-                <span className={`status status-${TONE[w.status]}`}>{w.status === "hidden" ? "Hidden" : availability(w.status, w.orderDays)}</span>
-              </span>
-            </Link>
-            <div className="row-actions">
-              <form action={setWatchFlag.bind(null, w.id, w.featured ? "unfeature" : "feature")}>
-                <button className={w.featured ? "on" : ""} aria-pressed={w.featured}><StarIcon filled={w.featured} />Featured</button>
-              </form>
-              {w.status !== "in_shop" && <form action={setWatchFlag.bind(null, w.id, "in_shop")}><button>In the shop</button></form>}
-              {w.status !== "sold" && <form action={setWatchFlag.bind(null, w.id, "sold")}><button>Mark sold</button></form>}
-              {w.status !== "hidden" && <form action={setWatchFlag.bind(null, w.id, "hidden")}><button>Hide</button></form>}
-            </div>
-          </li>
-        ))}
-      </ul>
+
+      <section className="panel">
+        <h2>To do</h2>
+        <Tasks tasks={tasks} />
+        <FreshOnReturn />
+      </section>
+
+      <div className="columns">
+        <section className="panel">
+          <h2>How it is going</h2>
+          <table className="figures">
+            <thead><tr><th scope="col"><span className="sr-only">What</span></th><th scope="col">Now</th><th scope="col">Before</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><Link href="/admin/sales">Watches sold this month</Link></th><td>{now.count}</td><td>{old.count}</td></tr>
+              <tr><th scope="row">Sales this month</th><td>{rupees(now.money)}</td><td>{rupees(old.money)}</td></tr>
+              <tr><th scope="row"><Link href="/admin/interest">WhatsApp taps, 30 days</Link></th><td>{kind("wa").now}</td><td>{kind("wa").old}</td></tr>
+              <tr><th scope="row">Added to cart, 30 days</th><td>{kind("add").now}</td><td>{kind("add").old}</td></tr>
+              <tr><th scope="row">Visits from your links, 30 days</th><td>{kind("ref").now}</td><td>{kind("ref").old}</td></tr>
+            </tbody>
+          </table>
+          <p className="hint">“Before” is last month, or the 30 days before these.</p>
+        </section>
+
+        <section className="panel">
+          <h2>Most asked for</h2>
+          {wanted.length ? (
+            <ol className="mini-rows">
+              {wanted.map(({ w, n }) => (
+                <li key={w.id}><Link href={`/admin/watches/${w.id}`}>
+                  <span className="mini-photo">{w.images[0] && <img src={`/img/${w.images[0]}-s`} alt="" />}</span>
+                  <span>{w.brand} {w.name}</span><span className="muted">{many(n, "tap", "taps")}</span>
+                </Link></li>
+              ))}
+            </ol>
+          ) : <p className="muted">When buyers tap WhatsApp on a watch, the favourites show here.</p>}
+        </section>
+      </div>
     </>
   );
 }
