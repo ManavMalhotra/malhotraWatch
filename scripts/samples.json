@@ -1,0 +1,255 @@
+[
+  {
+    "key": "tissot-le-locle",
+    "brand": "Tissot",
+    "name": "Le Locle, automatic",
+    "reference": "",
+    "gender": "men",
+    "price": 42500,
+    "mrp": 48000,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Movement: Automatic\nDial size: 39 mm\nDial colour: White\nStrap: Leather",
+    "about": "A dress watch with a patterned dial and Roman numbers.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: TheUrsus, Public domain, Wikimedia Commons.\nThe video shows another automatic watch, to test videos. Video: Pittigrilli, CC BY-SA 4.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "tissot-le-locle",
+        "Front"
+      ]
+    ],
+    "frame": "0.5000,0.4500,0.3800,1.3346",
+    "film": "rotor"
+  },
+  {
+    "key": "citizen-bn0151",
+    "brand": "Citizen",
+    "name": "Promaster Dive, blue",
+    "reference": "BN0151-09L",
+    "gender": "men",
+    "price": 19900,
+    "mrp": 22500,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Movement: Solar, Eco-Drive E168\nDial size: 44 mm\nDial colour: Blue\nStrap: Rubber\nWater resistance: 200 m\nGlass: Mineral\nCase: Steel",
+    "about": "Runs on any light and never needs a battery. The bezel turns one way only, to time a dive.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: Pittigrilli, CC BY-SA 4.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "citizen-bn0151",
+        "Front"
+      ]
+    ],
+    "frame": "0.4850,0.5350,0.3350,1.5833"
+  },
+  {
+    "key": "casio-f91w",
+    "brand": "Casio",
+    "name": "F-91W, digital",
+    "reference": "F-91W",
+    "gender": "unisex",
+    "price": 1395,
+    "mrp": 1495,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Movement: Quartz, digital\nDial size: 35 mm\nStrap: Resin\nBattery: About 7 years\nWeight: 21 g",
+    "about": "Alarm, stopwatch, date and light. One of the best known digital watches in the world.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhotos: Ashley Pomeroy, CC BY-SA 3.0; Multicherry, CC BY-SA 4.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "casio-f91w",
+        "Front"
+      ],
+      [
+        "casio-f91w-2",
+        "Back"
+      ],
+      [
+        "casio-f91w-3",
+        "Box and bill"
+      ]
+    ],
+    "frame": "0.5000,0.5000,0.2900,1.4734"
+  },
+  {
+    "key": "hamilton-khaki-mechanical",
+    "brand": "Hamilton",
+    "name": "Khaki Field Mechanical",
+    "reference": "H69439131",
+    "gender": "men",
+    "price": 48900,
+    "mrp": null,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Movement: Hand-wound, H-50\nDial size: 38 mm\nDial colour: Black\nStrap: Steel\nWater resistance: 50 m\nGlass: Sapphire\nPower reserve: 80 hours",
+    "about": "Wound by hand, about once every three days. Made after the watches soldiers wore.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: Giordano Tonelli, CC BY-SA 4.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "hamilton-khaki-mechanical",
+        "Front"
+      ]
+    ],
+    "frame": "0.5070,0.4750,0.3730,1.5859"
+  },
+  {
+    "key": "casio-edifice-blue",
+    "brand": "Casio",
+    "name": "Edifice chronograph, blue dial",
+    "reference": "",
+    "gender": "men",
+    "price": 14995,
+    "mrp": 16995,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Movement: Quartz\nDial colour: Blue\nStrap: Steel",
+    "about": "A sporty chronograph with a deep blue dial.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: Chand Ali, CC BY 2.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "casio-edifice-blue",
+        "Front"
+      ]
+    ],
+    "frame": "0.4870,0.4940,0.3400,1.0505"
+  },
+  {
+    "key": "seiko-snk809",
+    "brand": "Seiko",
+    "name": "Seiko 5, automatic, black canvas",
+    "reference": "SNK809K2",
+    "gender": "unisex",
+    "price": 11900,
+    "mrp": 13500,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Movement: Automatic, 7S26\nDial size: 37 mm\nDial colour: Black\nStrap: Canvas\nWater resistance: 30 m\nGlass: Hardlex",
+    "about": "A small field watch that winds itself as you walk. The day and date are at 3 o’clock.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: Soulreaper, CC BY-SA 4.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "seiko-snk809",
+        "Front"
+      ]
+    ],
+    "frame": "0.4870,0.4960,0.2200,0.7500"
+  },
+  {
+    "key": "citizen-attesa",
+    "brand": "Citizen",
+    "name": "Attesa, solar and radio controlled",
+    "reference": "ATV53-3023",
+    "gender": "men",
+    "price": 58500,
+    "mrp": 64000,
+    "status": "on_order",
+    "orderDays": 7,
+    "specs": "Movement: Solar, Eco-Drive\nDial colour: Black\nStrap: Titanium\nWater resistance: 100 m",
+    "about": "Sets itself by radio signal in Japan, China, Europe and North America.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhotos: Kansai explorer, CC BY-SA 3.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "citizen-attesa",
+        "Front"
+      ],
+      [
+        "citizen-attesa-2",
+        "Side"
+      ]
+    ],
+    "frame": "0.4930,0.5150,0.3200,1.3333"
+  },
+  {
+    "key": "gshock-5610",
+    "brand": "Casio",
+    "name": "G-Shock, solar, square",
+    "reference": "GW-M5610U-1",
+    "gender": "men",
+    "price": 11995,
+    "mrp": null,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Movement: Quartz, solar\nDial size: 43 mm\nStrap: Resin\nWater resistance: 200 m\nGlass: Mineral",
+    "about": "The square G-Shock. Charges from light and takes knocks well.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: Md. Rifat Hasan Jihan, CC BY-SA 4.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "gshock-5610",
+        "Front"
+      ]
+    ],
+    "frame": "0.5300,0.5000,0.2300,1.3333"
+  },
+  {
+    "key": "citizen-ny0040",
+    "brand": "Citizen",
+    "name": "Promaster Automatic, black",
+    "reference": "NY0040-09EE",
+    "gender": "men",
+    "price": 24900,
+    "mrp": 27500,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Movement: Automatic\nDial size: 42 mm\nDial colour: Black\nStrap: Rubber\nWater resistance: 200 m\nGlass: Mineral",
+    "about": "A diver’s watch with the crown on the left, so it does not press the hand.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: Pittigrilli, CC BY-SA 4.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "citizen-ny0040",
+        "Front"
+      ]
+    ],
+    "frame": "0.5000,0.5276,0.4200,1.0848"
+  },
+  {
+    "key": "hamilton-khaki-field",
+    "brand": "Hamilton",
+    "name": "Khaki Field, brown strap",
+    "reference": "",
+    "gender": "men",
+    "price": 39500,
+    "mrp": 42000,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Dial colour: Black\nStrap: Fabric",
+    "about": "A plain, easy to read field watch on a woven strap.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: EMore98, CC BY-SA 4.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "hamilton-khaki-field",
+        "Front"
+      ]
+    ],
+    "frame": "0.4670,0.4760,0.4000,1.8195"
+  },
+  {
+    "key": "casio-efa120",
+    "brand": "Casio",
+    "name": "EFA-120, hands and digital",
+    "reference": "EFA-120",
+    "gender": "men",
+    "price": 7995,
+    "mrp": 8995,
+    "status": "in_shop",
+    "orderDays": null,
+    "specs": "Movement: Quartz, hands and digital\nStrap: Steel",
+    "about": "Shows the time with hands and in numbers, with a thermometer.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: Luigi abc, CC0, Wikimedia Commons.",
+    "photos": [
+      [
+        "casio-efa120",
+        "Front"
+      ]
+    ],
+    "frame": "0.4850,0.5000,0.3600,1.3708"
+  },
+  {
+    "key": "casio-edifice-white",
+    "brand": "Casio",
+    "name": "Edifice chronograph, white dial",
+    "reference": "",
+    "gender": "men",
+    "price": 9995,
+    "mrp": 11495,
+    "status": "sold",
+    "orderDays": null,
+    "specs": "Movement: Quartz\nDial colour: White\nStrap: Steel\nWater resistance: 100 m",
+    "about": "A white patterned dial with blue hands.\n\nThis is a sample to show how the website works. The price is an example and the watch is not for sale.\n\nPhoto: Dinkun Chen, CC BY-SA 4.0, Wikimedia Commons.",
+    "photos": [
+      [
+        "casio-edifice-white",
+        "Front"
+      ]
+    ],
+    "frame": "0.4670,0.4760,0.3600,1.4156"
+  }
+]
